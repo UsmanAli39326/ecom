@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - E-Commerce Store</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="container navbar">
+            <a href="index.html" class="logo">LUX<span>CLOTHING</span></a>
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="products.html" class="nav-link active">Shop</a>
+            </nav>
+            <div class="nav-icons">
+                <div class="icon-btn" onclick="window.location.href='cart.html'">
+                    🛒
+                    <span class="cart-count">0</span>
+                </div>
+                <div class="icon-btn" id="userBtn" onclick="window.location.href='login.html'">👤</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container section">
+        <div id="product-container"
+            style="display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start;">
+            <!-- Injected -->
+            <div class="loader"></div>
+        </div>
+    </div>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script>
+        const user = Auth.getCurrentUser();
+        if (user) {
+            document.getElementById('userBtn').innerHTML = '👤';
+            document.getElementById('userBtn').onclick = () => { if (confirm('Logout?')) Auth.logout(); };
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const id = parseInt(urlParams.get('id'));
+        const productsData = Storage.get('products') || products;
+        const product = productsData.find(p => p.id === id);
+
+        const container = document.getElementById('product-container');
+
+        if (!product) {
+            container.innerHTML = '<h2>Product not found</h2><a href="products.html" class="btn btn-primary">Back to Shop</a>';
+            container.style.display = 'block';
+            container.style.textAlign = 'center';
+        } else {
+            container.innerHTML = `
+                <div class="product-gallery">
+                    <img src="${product.image}" alt="${product.name}" style="width: 100%; border-radius: var(--radius-md); box-shadow: var(--shadow-lg);">
+                </div>
+                <div class="product-details">
+                    <span class="badge badge-new" style="margin-bottom: 1rem; display: inline-block;">${product.category} / ${product.season}</span>
+                    <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">${product.name}</h1>
+                    <div style="font-size: 2rem; color: var(--primary); font-weight: 700; margin-bottom: 2rem;">${formatPrice(product.price)}</div>
+                    
+                    <p style="color: var(--text-light); margin-bottom: 2rem; font-size: 1.1rem;">
+                        ${product.description}
+                    </p>
+
+                    <div style="margin-bottom: 2rem;">
+                        <label class="form-label">Select Size</label>
+                        <div style="display: flex; gap: 1rem;">
+                            <button class="size-btn btn btn-secondary" onclick="selectSize(this, 'S')">S</button>
+                            <button class="size-btn btn btn-primary" onclick="selectSize(this, 'M')">M</button>
+                            <button class="size-btn btn btn-secondary" onclick="selectSize(this, 'L')">L</button>
+                            <button class="size-btn btn btn-secondary" onclick="selectSize(this, 'XL')">XL</button>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-accent" style="width: 100%; padding: 1rem;" 
+                        onclick="addToCart()">
+                        Add to Cart
+                    </button>
+                </div>
+            `;
+        }
+
+        let selectedSize = 'M';
+
+        function selectSize(btn, size) {
+            document.querySelectorAll('.size-btn').forEach(b => {
+                b.classList.remove('btn-primary');
+                b.classList.add('btn-secondary');
+            });
+            btn.classList.remove('btn-secondary');
+            btn.classList.add('btn-primary');
+            selectedSize = size;
+        }
+
+        function addToCart() {
+            Cart.addItem({
+                id: product.id,
+                name: product.name,
+                price: product.price,
+                image: product.image
+            }, selectedSize);
+        }
+    </script>
+</body>
+
+</html>

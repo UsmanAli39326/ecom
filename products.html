@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop - E-Commerce Store</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .page-layout {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 2rem;
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .page-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+                /* Mobile filter toggle TODO */
+            }
+        }
+
+        .filter-group {
+            margin-bottom: 2rem;
+        }
+
+        .filter-title {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .filter-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: var(--transition);
+        }
+
+        .filter-item:hover {
+            color: var(--primary);
+        }
+
+        .filter-item input {
+            margin-right: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="container navbar">
+            <a href="index.html" class="logo">LUX<span>CLOTHING</span></a>
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="products.html" class="nav-link active">Shop</a>
+                <a href="products.html?season=Summer" class="nav-link">Summer</a>
+                <a href="products.html?season=Winter" class="nav-link">Winter</a>
+            </nav>
+            <div class="nav-icons">
+                <div class="icon-btn" onclick="window.location.href='cart.html'">
+                    🛒
+                    <span class="cart-count">0</span>
+                </div>
+                <div class="icon-btn" id="userBtn" onclick="window.location.href='login.html'">👤</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="page-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="filter-group">
+                    <span class="filter-title">Category</span>
+                    <label class="filter-item">
+                        <input type="checkbox" name="category" value="Men"> Men
+                    </label>
+                    <label class="filter-item">
+                        <input type="checkbox" name="category" value="Women"> Women
+                    </label>
+                    <label class="filter-item">
+                        <input type="checkbox" name="category" value="Kids"> Kids
+                    </label>
+                </div>
+
+                <div class="filter-group">
+                    <span class="filter-title">Season</span>
+                    <label class="filter-item">
+                        <input type="checkbox" name="season" value="Summer"> Summer
+                    </label>
+                    <label class="filter-item">
+                        <input type="checkbox" name="season" value="Winter"> Winter
+                    </label>
+                </div>
+
+                <button class="btn btn-primary" onclick="applyFilters()" style="width: 100%">Apply Filters</button>
+            </aside>
+
+            <!-- Product Grid -->
+            <main>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h2 id="page-title">All Products</h2>
+                    <select class="form-control" style="width: auto;" onchange="sortProducts(this.value)">
+                        <option value="default">Sort by</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="newest">Newest</option>
+                    </select>
+                </div>
+
+                <div id="products-grid"
+                    style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 2rem;">
+                    <!-- Injected via JS -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Footer (Reduced for brevity in duplication) -->
+    <footer class="footer">
+        <div class="container" style="text-align: center;">
+            <p>&copy; 2024 LuxClothing.</p>
+        </div>
+    </footer>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script>
+        // Check Auth
+        const user = Auth.getCurrentUser();
+        if (user) {
+            document.getElementById('userBtn').innerHTML = '👤';
+            document.getElementById('userBtn').onclick = () => { if (confirm('Logout?')) Auth.logout(); };
+        }
+
+        let allProducts = Storage.get('products') || products;
+        let displayedProducts = [...allProducts];
+
+        // Parse URL params
+        const urlParams = new URLSearchParams(window.location.search);
+        const categoryParam = urlParams.get('category');
+        const seasonParam = urlParams.get('season');
+
+        // Initialize Filters checks
+        if (categoryParam) {
+            document.querySelector(`input[name="category"][value="${categoryParam}"]`).checked = true;
+        }
+        if (seasonParam) {
+            document.querySelector(`input[name="season"][value="${seasonParam}"]`).checked = true;
+        }
+
+        function renderProducts(items) {
+            const grid = document.getElementById('products-grid');
+            if (items.length === 0) {
+                grid.innerHTML = '<p>No products found matching your criteria.</p>';
+                return;
+            }
+
+            grid.innerHTML = items.map(product => `
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="${product.image}" alt="${product.name}">
+                        ${product.new ? '<span class="badge badge-new" style="position: absolute; top: 10px; left: 10px;">NEW</span>' : ''}
+                        <div class="product-actions">
+                            <button class="action-btn" onclick="Cart.addItem({id: ${product.id}, name: '${product.name}', price: ${product.price}, image: '${product.image}'})">🛒</button>
+                            <button class="action-btn" onclick="window.location.href='product-detail.html?id=${product.id}'">👁️</button>
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-category">${product.category} • ${product.season}</div>
+                        <h3 class="product-title">${product.name}</h3>
+                        <div class="product-price">${formatPrice(product.price)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function applyFilters() {
+            const categories = Array.from(document.querySelectorAll('input[name="category"]:checked')).map(cb => cb.value);
+            const seasons = Array.from(document.querySelectorAll('input[name="season"]:checked')).map(cb => cb.value);
+
+            displayedProducts = allProducts.filter(p => {
+                const catMatch = categories.length === 0 || categories.includes(p.category);
+                const seasonMatch = seasons.length === 0 || seasons.includes(p.season);
+                return catMatch && seasonMatch;
+            });
+
+            renderProducts(displayedProducts);
+
+            // Update title
+            const title = document.getElementById('page-title');
+            if (categories.length > 0) title.textContent = categories.join(', ') + (seasons.length > 0 ? ' (' + seasons.join(', ') + ')' : '');
+            else if (seasons.length > 0) title.textContent = seasons.join(', ') + ' Collection';
+            else title.textContent = 'All Products';
+        }
+
+        function sortProducts(criteria) {
+            let sorted = [...displayedProducts];
+            if (criteria === 'price-low') sorted.sort((a, b) => a.price - b.price);
+            if (criteria === 'price-high') sorted.sort((a, b) => b.price - a.price);
+            if (criteria === 'newest') sorted.sort((a, b) => (b.new === a.new) ? 0 : b.new ? 1 : -1); // New first
+            renderProducts(sorted);
+        }
+
+        // Initial render
+        applyFilters();
+
+    </script>
+</body>
+
+</html>

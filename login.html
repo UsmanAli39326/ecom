@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - E-Commerce Store</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container navbar">
+            <a href="index.html" class="logo">LUX<span>CLOTHING</span></a>
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="products.html" class="nav-link">Shop</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Login Form -->
+    <div class="auth-wrapper">
+        <div class="auth-box">
+            <div class="auth-header">
+                <h2>Welcome Back</h2>
+                <p>Please login to your account</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-control" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%">Login</button>
+            </form>
+            <div style="text-align: center; margin-top: 1.5rem;">
+                <p>Don't have an account? <a href="signup.html" style="color: var(--accent); font-weight: 600;">Sign Up</a></p>
+                <div style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-light); text-align: left; background: #f8fafc; padding: 0.5rem; border-radius: 4px;">
+                    <p><strong>Demo Credentials:</strong></p>
+                    <p>Admin: admin@store.com / admin123</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/main.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            if (Auth.login(email, password)) {
+                const user = Auth.getCurrentUser();
+                showToast(`Welcome back, ${user.name || 'User'}!`);
+                setTimeout(() => {
+                    if (user.role === 'admin') {
+                        window.location.href = 'admin.html';
+                    } else {
+                        window.location.href = 'index.html';
+                    }
+                }, 1500);
+            } else {
+                showToast('Invalid email or password', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

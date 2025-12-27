@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - E-Commerce Store</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="container navbar">
+            <a href="index.html" class="logo">LUX<span>CLOTHING</span></a>
+        </div>
+    </header>
+
+    <div class="container section">
+        <div style="max-width: 600px; margin: 0 auto;">
+            <h1 style="margin-bottom: 2rem; text-align: center;">Checkout</h1>
+
+            <form id="checkoutForm">
+                <!-- Shipping Info -->
+                <div
+                    style="background: white; padding: 2rem; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); margin-bottom: 2rem;">
+                    <h3 style="margin-bottom: 1.5rem;">Shipping Information</h3>
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control" id="fullName" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Address</label>
+                        <input type="text" class="form-control" required>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">City</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Zip Code</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment -->
+                <div
+                    style="background: white; padding: 2rem; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); margin-bottom: 2rem;">
+                    <h3 style="margin-bottom: 1.5rem;">Payment Method</h3>
+                    <div class="form-group">
+                        <label class="form-label">Card Number</label>
+                        <input type="text" class="form-control" placeholder="0000 0000 0000 0000" maxlength="19"
+                            required>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Expiry</label>
+                            <input type="text" class="form-control" placeholder="MM/YY" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">CVV</label>
+                            <input type="text" class="form-control" placeholder="123" maxlength="3" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div style="background: #f8fafc; padding: 2rem; border-radius: var(--radius-md); margin-bottom: 2rem;">
+                    <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 1.25rem;">
+                        <span>Total to Pay</span>
+                        <span id="checkoutTotal">$0.00</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary"
+                    style="width: 100%; padding: 1rem; font-size: 1.1rem;">Place Order</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Order Success Modal -->
+    <div id="successModal"
+        style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 2000;">
+        <div
+            style="background: white; padding: 3rem; border-radius: var(--radius-md); text-align: center; max-width: 400px;">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">🎉</div>
+            <h2 style="margin-bottom: 1rem;">Order Placed!</h2>
+            <p style="margin-bottom: 2rem; color: var(--text-light);">Thank you for your purchase. Your order has been
+                received.</p>
+            <button class="btn btn-primary" onclick="window.location.href='index.html'">Continue Shopping</button>
+        </div>
+    </div>
+
+    <script src="assets/js/main.js"></script>
+    <script>
+        Auth.requireAuth();
+
+        const user = Auth.getCurrentUser();
+        document.getElementById('fullName').value = user ? user.name : '';
+        document.getElementById('checkoutTotal').innerText = formatPrice(Cart.getTotal());
+
+        document.getElementById('checkoutForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // Simulate processing
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerText;
+            btn.innerText = 'Processing...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                Cart.clear();
+                document.getElementById('successModal').style.display = 'flex';
+            }, 2000);
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - E-Commerce Store</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .cart-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+        }
+
+        .cart-table th,
+        .cart-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cart-item-img {
+            width: 80px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: var(--radius-sm);
+        }
+
+        .qty-input {
+            width: 60px;
+            padding: 0.5rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            text-align: center;
+        }
+
+        .summary-box {
+            background: #f8fafc;
+            padding: 2rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="container navbar">
+            <a href="index.html" class="logo">LUX<span>CLOTHING</span></a>
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="products.html" class="nav-link">Shop</a>
+            </nav>
+            <div class="nav-icons">
+                <div class="icon-btn" id="userBtn" onclick="window.location.href='login.html'">👤</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container section">
+        <h1 style="margin-bottom: 2rem;">Shopping Cart</h1>
+
+        <div id="cart-content" style="display: grid; grid-template-columns: 2fr 1fr; gap: 3rem; align-items: start;">
+            <!-- Cart Items -->
+            <div>
+                <table class="cart-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Size</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Total</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="cart-items">
+                        <!-- Injected -->
+                    </tbody>
+                </table>
+                <button class="btn btn-secondary" onclick="Cart.clear(); renderCart();">Clear Cart</button>
+            </div>
+
+            <!-- Summary -->
+            <div class="summary-box">
+                <h3 style="margin-bottom: 1.5rem;">Order Summary</h3>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                    <span>Subtotal</span>
+                    <span id="subtotal">$0.00</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                    <span>Shipping</span>
+                    <span>Free</span>
+                </div>
+                <hr style="border: 0; border-top: 1px solid var(--border); margin: 1rem 0;">
+                <div
+                    style="display: flex; justify-content: space-between; margin-bottom: 2rem; font-weight: 700; font-size: 1.25rem;">
+                    <span>Total</span>
+                    <span id="total">$0.00</span>
+                </div>
+                <button class="btn btn-primary" style="width: 100%;" onclick="proceedToCheckout()">Proceed to
+                    Checkout</button>
+            </div>
+        </div>
+
+        <div id="empty-cart-msg" style="display: none; text-align: center;">
+            <p style="font-size: 1.5rem; margin-bottom: 2rem;">Your cart is empty.</p>
+            <a href="products.html" class="btn btn-primary">Continue Shopping</a>
+        </div>
+    </div>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script>
+        // Check Auth
+        const user = Auth.getCurrentUser();
+        if (user) {
+            document.getElementById('userBtn').innerHTML = '👤 ' + user.name.split(' ')[0];
+        }
+
+        function renderCart() {
+            const cartItems = Cart.getCart();
+            const tbody = document.getElementById('cart-items');
+            const subtotalEl = document.getElementById('subtotal');
+            const totalEl = document.getElementById('total');
+            const contentDiv = document.getElementById('cart-content');
+            const emptyMsg = document.getElementById('empty-cart-msg');
+
+            if (cartItems.length === 0) {
+                contentDiv.style.display = 'none';
+                emptyMsg.style.display = 'block';
+                return;
+            } else {
+                contentDiv.style.display = 'grid';
+                emptyMsg.style.display = 'none';
+            }
+
+            tbody.innerHTML = cartItems.map(item => `
+                <tr>
+                    <td>
+                        <div style="display: flex; gap: 1rem; align-items: center;">
+                            <img src="${item.image}" class="cart-item-img">
+                            <span>${item.name}</span>
+                        </div>
+                    </td>
+                    <td>${item.size}</td>
+                    <td>${formatPrice(item.price)}</td>
+                    <td>
+                        <input type="number" class="qty-input" value="${item.quantity}" min="1" 
+                        onchange="updateQty(${item.id}, '${item.size}', this.value)">
+                    </td>
+                    <td>${formatPrice(item.price * item.quantity)}</td>
+                    <td>
+                        <button style="border: none; background: none; color: var(--danger); cursor: pointer;" 
+                        onclick="removeItem(${item.id}, '${item.size}')">✕</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            const total = Cart.getTotal();
+            subtotalEl.innerText = formatPrice(total);
+            totalEl.innerText = formatPrice(total);
+        }
+
+        function updateQty(id, size, qty) {
+            Cart.updateQuantity(id, size, parseInt(qty));
+            renderCart();
+        }
+
+        function removeItem(id, size) {
+            if (confirm('Remove this item?')) {
+                Cart.removeItem(id, size);
+                renderCart();
+            }
+        }
+
+        function proceedToCheckout() {
+            if (Cart.getCart().length === 0) return;
+            if (!Auth.getCurrentUser()) {
+                if (confirm('You need to login to checkout. Go to login page?')) {
+                    window.location.href = 'login.html';
+                }
+            } else {
+                window.location.href = 'checkout.html';
+            }
+        }
+
+        renderCart();
+    </script>
+</body>
+
+</html>

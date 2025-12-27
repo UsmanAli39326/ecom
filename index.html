@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Store - Premium Clothing</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .hero {
+            height: 80vh;
+            background: linear-gradient(rgba(15, 23, 42, 0.4), rgba(15, 23, 42, 0.4)), url('https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80') center/cover no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+        }
+
+        .category-card {
+            position: relative;
+            height: 300px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .cat-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .category-card:hover .cat-img {
+            transform: scale(1.05);
+        }
+
+        .cat-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .category-card:hover .cat-overlay {
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .cat-title {
+            color: white;
+            font-size: 2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container navbar">
+            <a href="index.html" class="logo">LUX<span>CLOTHING</span></a>
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-link active">Home</a>
+                <a href="products.html" class="nav-link">Shop</a>
+                <a href="products.html?season=Summer" class="nav-link">Summer</a>
+                <a href="products.html?season=Winter" class="nav-link">Winter</a>
+            </nav>
+            <div class="nav-icons">
+                <div class="icon-btn" onclick="window.location.href='cart.html'">
+                    🛒
+                    <span class="cart-count">0</span>
+                </div>
+                <div class="icon-btn" id="userBtn" onclick="window.location.href='login.html'">👤</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1 style="color: white; margin-bottom: 1rem; font-size: 4rem;">Elevate Your Style</h1>
+            <p style="font-size: 1.25rem; margin-bottom: 2rem;">Discover the latest collection for Summer & Winter</p>
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <a href="products.html?season=Summer" class="btn btn-accent">Shop Summer</a>
+                <a href="products.html?season=Winter" class="btn btn-primary"
+                    style="background: white; color: var(--primary);">Shop Winter</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="section">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: 3rem;">Shop by Category</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                <!-- Men -->
+                <div class="category-card" onclick="window.location.href='products.html?category=Men'">
+                    <img src="https://images.unsplash.com/photo-1488161628813-994252600322?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80"
+                        alt="Men" class="cat-img">
+                    <div class="cat-overlay">
+                        <h3 class="cat-title">Men</h3>
+                    </div>
+                </div>
+                <!-- Women -->
+                <div class="category-card" onclick="window.location.href='products.html?category=Women'">
+                    <img src="https://images.unsplash.com/photo-1541099649105-f69ad21f3246?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80"
+                        alt="Women" class="cat-img">
+                    <div class="cat-overlay">
+                        <h3 class="cat-title">Women</h3>
+                    </div>
+                </div>
+                <!-- Kids -->
+                <div class="category-card" onclick="window.location.href='products.html?category=Kids'">
+                    <img src="https://images.unsplash.com/photo-1545595895-467664653696?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80"
+                        alt="Kids" class="cat-img">
+                    <div class="cat-overlay">
+                        <h3 class="cat-title">Kids</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="section" style="background: #f8fafc;">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: 3rem;">Trending Now</h2>
+            <div id="featured-products"
+                style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2rem;">
+                <!-- Products injected by JS -->
+            </div>
+            <div style="text-align: center; margin-top: 3rem;">
+                <a href="products.html" class="btn btn-secondary">View All Products</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <div class="logo" style="color: white; margin-bottom: 1rem;">LUX<span>CLOTHING</span></div>
+                    <p style="color: var(--text-light);">Premium clothing for the modern individual. Quality, style, and
+                        comfort in every stitch.</p>
+                </div>
+                <div class="footer-col">
+                    <h3>Shop</h3>
+                    <ul>
+                        <li><a href="products.html?category=Men">Men</a></li>
+                        <li><a href="products.html?category=Women">Women</a></li>
+                        <li><a href="products.html?category=Kids">Kids</a></li>
+                        <li><a href="products.html?season=Summer">Summer Collection</a></li>
+                        <li><a href="products.html?season=Winter">Winter Collection</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3>Account</h3>
+                    <ul>
+                        <li><a href="login.html">Login</a></li>
+                        <li><a href="signup.html">Sign Up</a></li>
+                        <li><a href="cart.html">View Cart</a></li>
+                        <li><a href="#">Order Status</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3>Contact</h3>
+                    <ul>
+                        <li><a href="#">support@luxclothing.com</a></li>
+                        <li><a href="#">+1 (555) 123-4567</a></li>
+                        <li>123 Fashion Ave, NY</li>
+                    </ul>
+                </div>
+            </div>
+            <div
+                style="text-align: center; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1); color: var(--text-light);">
+                &copy; 2024 LuxClothing. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script>
+        // Check User Status
+        const user = Auth.getCurrentUser();
+        if (user) {
+            document.getElementById('userBtn').innerHTML = '👤 <span style="font-size: 0.8rem; margin-left: 5px">' + user.name.split(' ')[0] + '</span>';
+            document.getElementById('userBtn').onclick = () => {
+                if (confirm('Do you want to logout?')) {
+                    Auth.logout();
+                }
+            };
+        }
+
+        // Load Featured Products
+        const productsData = Storage.get('products') || products;
+        const featured = productsData.slice(0, 4); // Just take first 4 for now
+
+        const container = document.getElementById('featured-products');
+        container.innerHTML = featured.map(product => `
+            <div class="product-card">
+                <div class="product-image">
+                    <img src="${product.image}" alt="${product.name}">
+                    ${product.new ? '<span class="badge badge-new" style="position: absolute; top: 10px; left: 10px;">NEW</span>' : ''}
+                    <div class="product-actions">
+                        <button class="action-btn" onclick="Cart.addItem({id: ${product.id}, name: '${product.name}', price: ${product.price}, image: '${product.image}'})">🛒</button>
+                        <button class="action-btn" onclick="window.location.href='product-detail.html?id=${product.id}'">👁️</button>
+                    </div>
+                </div>
+                <div class="product-info">
+                    <div class="product-category">${product.category} • ${product.season}</div>
+                    <h3 class="product-title">${product.name}</h3>
+                    <div class="product-price">${formatPrice(product.price)}</div>
+                </div>
+            </div>
+        `).join('');
+    </script>
+</body>
+
+</html>

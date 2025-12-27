@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - E-Commerce Store</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 2rem;
+            min-height: 100vh;
+        }
+
+        .admin-sidebar {
+            background-color: var(--primary);
+            color: white;
+            padding: 2rem;
+        }
+
+        .admin-nav-item {
+            display: block;
+            padding: 1rem;
+            color: var(--text-light);
+            transition: var(--transition);
+            border-radius: var(--radius-sm);
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+        }
+
+        .admin-nav-item:hover,
+        .admin-nav-item.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .admin-main {
+            padding: 2rem;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .table th,
+        .table td {
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--radius-md);
+            width: 500px;
+            max-width: 90%;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-grid">
+        <aside class="admin-sidebar">
+            <h2 style="color: white; margin-bottom: 2rem;">Admin Panel</h2>
+            <nav>
+                <div class="admin-nav-item active" onclick="showSection('products')">Products</div>
+                <div class="admin-nav-item" onclick="showSection('orders')">Orders (Mock)</div>
+                <div class="admin-nav-item" style="margin-top: auto; color: var(--danger);" onclick="Auth.logout()">
+                    Logout</div>
+            </nav>
+        </aside>
+
+        <main class="admin-main">
+            <div id="products-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h1>Product Management</h1>
+                    <button class="btn btn-primary" onclick="openAddModal()">+ Add Product</button>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Image</th>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="product-table-body">
+                            <!-- Injected -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="orders-section" style="display: none;">
+                <h1>Orders</h1>
+                <p>Order management is a secondary feature. Currently viewing mock data.</p>
+                <div class="table">
+                    <p style="padding: 1rem;">No active orders.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 1.5rem;">Add New Product</h2>
+            <form id="addProductForm">
+                <div class="form-group">
+                    <label class="form-label">Product Name</label>
+                    <input type="text" class="form-control" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select class="form-control" name="category">
+                        <option value="Men">Men</option>
+                        <option value="Women">Women</option>
+                        <option value="Kids">Kids</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Season</label>
+                    <select class="form-control" name="season">
+                        <option value="Summer">Summer</option>
+                        <option value="Winter">Winter</option>
+                    </select>
+                </div>
+                <!-- Price and Image URL in a row -->
+                <div style="display: flex; gap: 1rem;">
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">Price ($)</label>
+                        <input type="number" step="0.01" class="form-control" name="price" required>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">Description</label>
+                        <input type="text" class="form-control" name="description" placeholder="Brief description">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Image URL</label>
+                    <input type="url" class="form-control" name="image" placeholder="https://..." required>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script>
+        // Auth Guard
+        const user = Auth.getCurrentUser();
+        if (!user || user.role !== 'admin') {
+            window.location.href = 'login.html';
+        }
+
+        let productsData = Storage.get('products') || products;
+
+        function renderProducts() {
+            const tbody = document.getElementById('product-table-body');
+            tbody.innerHTML = productsData.map(p => `
+                <tr>
+                    <td>${p.id}</td>
+                    <td><img src="${p.image}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;"></td>
+                    <td>${p.name}</td>
+                    <td>${p.category} / ${p.season}</td>
+                    <td>${formatPrice(p.price)}</td>
+                    <td>
+                        <button class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.8rem; color: var(--danger); border-color: var(--danger);" 
+                        onclick="deleteProduct(${p.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteProduct(id) {
+            if (confirm('Are you sure you want to delete this product?')) {
+                productsData = productsData.filter(p => p.id !== id);
+                Storage.set('products', productsData);
+                renderProducts();
+            }
+        }
+
+        // Modal Logic
+        const modal = document.getElementById('addModal');
+        const form = document.getElementById('addProductForm');
+
+        function openAddModal() { modal.style.display = 'flex'; }
+        function closeAddModal() { modal.style.display = 'none'; form.reset(); }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const formData = new FormData(form);
+
+            const newProduct = {
+                id: Date.now(), // Simple ID gen
+                name: formData.get('name'),
+                category: formData.get('category'),
+                season: formData.get('season'),
+                price: parseFloat(formData.get('price')),
+                image: formData.get('image'),
+                description: formData.get('description') || 'No description',
+                new: true
+            };
+
+            productsData.unshift(newProduct);
+            Storage.set('products', productsData);
+            renderProducts();
+            closeAddModal();
+            showToast('Product added successfully!');
+        });
+
+        // Tab Logic
+        function showSection(id) {
+            document.querySelectorAll('.admin-nav-item').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+
+            document.getElementById('products-section').style.display = id === 'products' ? 'block' : 'none';
+            document.getElementById('orders-section').style.display = id === 'orders' ? 'block' : 'none';
+        }
+
+        renderProducts();
+    </script>
+</body>
+
+</html>
